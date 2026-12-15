@@ -1,0 +1,50 @@
+# Every morning: scrape Aldi's offers, translate new names, publish the web app.
+# The app checks a new brochure itself: it shows a banner when the week changes.
+name: Update offers
+
+on:
+  schedule:
+    - cron: "30 5 * * *"   # every day at 05:30 UTC (06:30/07:30 in Belgium)
+  workflow_dispatch:        # "Run workflow" button in GitHub, for a manual update
+
+permissions:
+  contents: write   # to save new translations back to the repository
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update-offers
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Scrape and translate
+        run: python3 aldi_scraper.py --no-save --top 10
+
+      - name: Save new translations
+        run: |
+          if ! git diff --quiet -- data/translations.json; then
+            git config user.name "offers-bot"
+            git config user.email "offers-bot@users.noreply.github.com"
+            git add data/translations.json
+            git commit -m "Update translations"
+            git push
+          fi
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,5 @@
+# Saved copies of Aldi's pages and the local price history: not for publishing
+data/raw/
+data/*.db
+data/aldi_deals.html
+__pycache__/

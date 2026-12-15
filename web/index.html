@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#00205b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Offerte">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>Offerte</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #fff; --ink: #1b1f24; --muted: #667085; --line: #e4e7ec;
+    --brand: #00205b; --accent: #e4002b; --good: #0a7a3d; --chip: #eef1f6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f1115; --card: #181b21; --ink: #eef0f3; --muted: #98a2b3; --line: #2a2f38;
+            --brand: #9fb7ff; --chip: #232833; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.4 -apple-system, system-ui, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink);
+         padding-bottom: env(safe-area-inset-bottom); -webkit-text-size-adjust: 100%; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--brand); color: #fff;
+           padding: calc(env(safe-area-inset-top) + 10px) 16px 10px; }
+  @media (prefers-color-scheme: dark) { header { background: #111a33; } }
+  header h1 { margin: 0; font-size: 20px; }
+  header .sub { font-size: 12px; opacity: .8; }
+  nav { display: flex; gap: 6px; margin-top: 10px; }
+  nav button { flex: 1; border: 0; border-radius: 10px; padding: 8px; font: inherit; font-weight: 600;
+               background: rgba(255,255,255,.15); color: #fff; }
+  nav button.on { background: #fff; color: var(--brand); }
+  @media (prefers-color-scheme: dark) { nav button.on { color: #111a33; } }
+  main { padding: 12px 12px 40px; max-width: 900px; margin: 0 auto; }
+  .banner { background: #fff4d6; color: #5c4400; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-weight: 600; }
+  .banner button { float: right; border: 0; background: none; font: inherit; color: inherit; }
+  .controls { display: grid; gap: 8px; margin-bottom: 10px; }
+  input[type=search], select { width: 100%; font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
+                               background: var(--card); color: var(--ink); }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .chip { white-space: nowrap; border: 0; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px;
+          background: var(--chip); color: var(--ink); }
+  .chip.on { background: var(--brand); color: #fff; }
+  @media (prefers-color-scheme: dark) { .chip.on { color: #111a33; } }
+  .count { color: var(--muted); font-size: 13px; margin: 4px 2px 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  .card { background: var(--card); border-radius: 14px; padding: 10px; display: flex; gap: 10px; text-decoration: none; color: inherit;
+          box-shadow: 0 1px 2px rgba(0,0,0,.05); position: relative; }
+  .card img { width: 84px; height: 84px; object-fit: contain; flex: none; border-radius: 8px; background: #fff; }
+  .card .info { min-width: 0; flex: 1; }
+  .name { font-weight: 650; padding-right: 48px; }
+  .orig, .meta { color: var(--muted); font-size: 12px; }
+  .price { margin-top: 4px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .price b { font-size: 18px; }
+  .price s { color: var(--muted); }
+  .badge { position: absolute; top: 8px; right: 8px; background: var(--accent); color: #fff; font-weight: 700; font-size: 13px;
+           border-radius: 8px; padding: 2px 7px; }
+  .label { display: inline-block; font-size: 11px; font-weight: 700; color: var(--accent); border: 1px solid currentColor;
+           border-radius: 6px; padding: 0 5px; }
+  .when { color: var(--good); font-size: 12px; margin-top: 3px; }
+  .folder { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+  .folder h2 { margin: 0 0 4px; font-size: 18px; }
+  .folder a { display: block; text-align: center; margin-top: 10px; padding: 12px; border-radius: 10px; font-weight: 650;
+              text-decoration: none; background: var(--brand); color: #fff; }
+  @media (prefers-color-scheme: dark) { .folder a { color: #111a33; } }
+  .folder a.alt { background: var(--chip); color: var(--ink); }
+  .empty, .note { color: var(--muted); text-align: center; padding: 30px 10px; }
+  .note { font-size: 12px; padding: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Offerte Aldi</h1>
+  <div class="sub" id="updated">Caricamento…</div>
+  <nav>
+    <button id="tab-offers" class="on">Offerte</button>
+    <button id="tab-folder">Volantino</button>
+  </nav>
+</header>
+
+<main>
+  <div id="banner" class="banner" hidden></div>
+
+  <section id="view-offers">
+    <div class="controls">
+      <input id="q" type="search" placeholder="Cerca un prodotto…" autocomplete="off">
+      <div class="row">
+        <select id="week">
+          <option value="this_week">Questa settimana</option>
+          <option value="next_week">Prossima settimana</option>
+          <option value="">Tutte e due</option>
+        </select>
+        <select id="sort">
+          <option value="discount">Sconto più alto</option>
+          <option value="price">Prezzo più basso</option>
+          <option value="name">Nome (A-Z)</option>
+        </select>
+      </div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="count" id="count"></div>
+    <div class="grid" id="list"></div>
+  </section>
+
+  <section id="view-folder" hidden>
+    <div id="folders"></div>
+    <p class="note">Il volantino si apre sul sito ufficiale di Aldi ed è in francese o olandese:
+      le pagine sono immagini e non si possono tradurre. Le offerte nella scheda "Offerte" sono già in italiano.</p>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const state = { data: null, week: "this_week", sort: "discount", section: "", q: "", onlyDiscounts: true };
+const fmt = (n) => n == null ? "" : "€" + n.toFixed(2).replace(".", ",");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function sinceText(iso) {
+  const d = new Date(iso);
+  return "Aggiornato il " + d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" }) +
+         " alle " + d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+}
+
+async function load() {
+  try {
+    const res = await fetch("data/offers.json", { cache: "no-cache" });
+    state.data = await res.json();
+  } catch (e) {
+    $("updated").textContent = "Impossibile caricare le offerte. Riprova più tardi.";
+    return;
+  }
+  $("updated").textContent = sinceText(state.data.updated_at);
+  checkNewBrochure();
+  renderChips();
+  renderOffers();
+  renderFolders();
+}
+
+function checkNewBrochure() {
+  const current = (state.data.brochures || []).find((b) => b.page === "this_week");
+  if (!current) return;
+  const seen = localStorage.getItem("seenBrochure");
+  if (seen && seen !== current.id) {
+    const b = $("banner");
+    b.innerHTML = `Nuovo volantino e nuove offerte di questa settimana! <button aria-label="Chiudi">✕</button>`;
+    b.hidden = false;
+    b.querySelector("button").onclick = () => (b.hidden = true);
+  }
+  localStorage.setItem("seenBrochure", current.id);
+}
+
+function weekOffers() {
+  return state.data.offers.filter((o) => !state.week || o.page === state.week);
+}
+
+function renderChips() {
+  const counts = {};
+  for (const o of weekOffers()) {
+    const s = o.section_it || o.section || "Altro";
+    counts[s] = (counts[s] || 0) + 1;
+  }
+  const sections = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+  if (state.section && !counts[state.section]) state.section = "";
+  const chip = (value, label, on) => `<button class="chip${on ? " on" : ""}" data-v="${esc(value)}">${esc(label)}</button>`;
+  $("chips").innerHTML =
+    chip("__disc", "Solo sconti", state.onlyDiscounts) +
+    chip("", "Tutte le categorie", !state.section) +
+    sections.map((s) => chip(s, `${s} (${counts[s]})`, state.section === s)).join("");
+  $("chips").querySelectorAll(".chip").forEach((c) => (c.onclick = () => {
+    if (c.dataset.v === "__disc") state.onlyDiscounts = !state.onlyDiscounts;
+    else state.section = c.dataset.v;
+    renderChips(); renderOffers();
+  }));
+}
+
+function renderOffers() {
+  const q = state.q.trim().toLowerCase();
+  let items = weekOffers().filter((o) => {
+    if (state.onlyDiscounts && o.discount_pct == null) return false;
+    if (state.section && (o.section_it || o.section || "Altro") !== state.section) return false;
+    if (q && !`${o.name_it} ${o.name} ${o.brand} ${o.section_it}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const by = {
+    discount: (a, b) => (b.discount_pct ?? -1) - (a.discount_pct ?? -1) || (a.price ?? 0) - (b.price ?? 0),
+    price: (a, b) => (a.price ?? 1e9) - (b.price ?? 1e9),
+    name: (a, b) => (a.name_it || a.name).localeCompare(b.name_it || b.name, "it"),
+  }[state.sort];
+  items.sort(by);
+
+  $("count").textContent = `${items.length} offerte`;
+  if (!items.length) {
+    $("list").innerHTML = `<div class="empty">Nessuna offerta trovata.</div>`;
+    return;
+  }
+  $("list").innerHTML = items.map((o) => {
+    const img = o.image ? `<img src="${esc(o.image)}?wid=200&fmt=webp-alpha" alt="" loading="lazy">` : "";
+    const disc = o.discount_pct != null ? `<span class="badge">-${Math.round(o.discount_pct)}%</span>` : "";
+    const label = o.promo_label_it ? `<span class="label">${esc(o.promo_label_it)}</span>` : "";
+    const orig = o.name_it && o.name_it !== o.name ? `<div class="orig">${esc(o.name)}</div>` : "";
+    const unit = [o.brand, o.unit_it || o.unit].filter(Boolean).join(" · ");
+    return `<a class="card" href="${esc(o.url)}" target="_blank" rel="noopener">
+      ${img}${disc}
+      <div class="info">
+        <div class="name">${esc(o.name_it || o.name)}</div>${orig}
+        <div class="meta">${esc(unit)}</div>
+        <div class="price"><b>${fmt(o.price)}</b><s>${o.old_price ? fmt(o.old_price) : ""}</s>${label}</div>
+        ${o.base_price_it ? `<div class="meta">${esc(o.base_price_it)}</div>` : ""}
+        ${o.valid_text_it ? `<div class="when">${esc(o.valid_text_it)}</div>` : ""}
+      </div></a>`;
+  }).join("");
+}
+
+function renderFolders() {
+  const names = { this_week: "Volantino di questa settimana", next_week: "Volantino della prossima settimana" };
+  const list = state.data.brochures || [];
+  $("folders").innerHTML = list.length ? list.map((b) => `
+    <div class="folder">
+      <h2>${names[b.page] || b.title}</h2>
+      <div class="meta">Settimana ${esc(b.id.slice(2, 4))} · edizione ${esc(b.id)}</div>
+      <a href="${esc(b.url)}" target="_blank" rel="noopener">Apri il volantino (francese)</a>
+      <a class="alt" href="${esc(b.url_nl)}" target="_blank" rel="noopener">Apri il volantino (olandese)</a>
+    </div>`).join("") : `<div class="empty">Volantino non disponibile.</div>`;
+}
+
+function show(tab) {
+  $("tab-offers").classList.toggle("on", tab === "offers");
+  $("tab-folder").classList.toggle("on", tab === "folder");
+  $("view-offers").hidden = tab !== "offers";
+  $("view-folder").hidden = tab !== "folder";
+}
+
+$("tab-offers").onclick = () => show("offers");
+$("tab-folder").onclick = () => show("folder");
+if (location.hash === "#volantino") show("folder");
+$("q").oninput = (e) => { state.q = e.target.value; renderOffers(); };
+$("week").onchange = (e) => { state.week = e.target.value; renderChips(); renderOffers(); };
+$("sort").onchange = (e) => { state.sort = e.target.value; renderOffers(); };
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+document.addEventListener("visibilitychange", () => { if (!document.hidden && state.data) load(); });
+load();
+</script>
+</body>
+</html>
