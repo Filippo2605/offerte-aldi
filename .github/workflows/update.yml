@@ -7,21 +7,15 @@ on:
     - cron: "30 5 * * *"   # every day at 05:30 UTC (06:30/07:30 in Belgium)
   workflow_dispatch:        # "Run workflow" button in GitHub, for a manual update
 
-permissions:
-  contents: write   # to save new translations back to the repository
-  pages: write
-  id-token: write
-
 concurrency:
   group: update-offers
   cancel-in-progress: false
 
 jobs:
-  update:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      contents: write   # to save new translations back to the repository
     steps:
       - uses: actions/checkout@v7
 
@@ -46,5 +40,16 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v5
